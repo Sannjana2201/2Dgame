@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f0e5">
+  <title>Fan Redirect</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">A breezy little puzzle</p>
+        <h1>Fan Redirect <span aria-hidden="true">✦</span></h1>
+        <p class="subtitle">Guide every floaty friend into the collection basket.</p>
+      </div>
+      <button class="button button-quiet" id="reset-button" type="button" aria-label="Reset level">↺ <span>Reset</span></button>
+    </header>
+
+    <section class="game-card" aria-label="Fan Redirect game">
+      <div class="hud">
+        <div class="hud-level">
+          <span class="hud-label">WORKSHOP · LEVEL 1</span>
+          <strong id="objective">Guide all 3 items to the basket</strong>
+        </div>
+        <div class="hud-status">
+          <div class="delivery-count" aria-live="polite">
+            <span class="count-icon" aria-hidden="true">✦</span>
+            <strong id="delivery-count">0 / 3</strong>
+            <span>delivered</span>
+          </div>
+          <span class="hud-divider" aria-hidden="true"></span>
+          <div class="fan-status" aria-live="polite">
+            <span id="selected-fan-name">Fan 1</span>
+            <span class="status-dot" id="fan-status-dot" aria-hidden="true"></span>
+            <strong id="fan-status-text">ON</strong>
+            <span class="status-separator">·</span>
+            <span id="fan-angle">−49°</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-wrap" id="canvas-wrap">
+        <canvas id="game-canvas" width="960" height="600" role="img" aria-label="A colorful workshop puzzle. Select a fan, turn it on, and aim its airflow to guide three objects into the basket.">Fan Redirect game board</canvas>
+        <div class="overlay" id="game-overlay" aria-live="polite">
+          <div class="overlay-card">
+            <div class="overlay-sparkle" aria-hidden="true">✦</div>
+            <p class="eyebrow" id="overlay-eyebrow">READY WHEN YOU ARE</p>
+            <h2 id="overlay-title">Make a little breeze!</h2>
+            <p class="overlay-copy" id="overlay-copy">Select a fan, switch it on, then aim the airflow to float the paper ball, feather and balloon into the basket.</p>
+            <div class="overlay-controls" id="overlay-controls">
+              <span><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> aim</span>
+              <span><kbd>F</kbd> fan on/off</span>
+              <span><kbd>Space</kbd> pause</span>
+            </div>
+            <button class="button button-primary" id="overlay-action" type="button">Start game <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="fan-controls" aria-label="Fan controls">
+          <span class="control-caption">SELECT A FAN</span>
+          <button class="button fan-select is-selected" id="fan-one-button" type="button" aria-pressed="true" aria-label="Select fan 1">
+            <span class="fan-number">1</span> Fan One
+          </button>
+          <button class="button fan-select" id="fan-two-button" type="button" aria-pressed="false" aria-label="Select fan 2">
+            <span class="fan-number">2</span> Fan Two
+          </button>
+        </div>
+        <div class="action-controls">
+          <button class="button button-control" id="aim-left-button" type="button" aria-label="Aim selected fan left">↶ <span>Aim left</span></button>
+          <button class="button button-control" id="aim-right-button" type="button" aria-label="Aim selected fan right">↷ <span>Aim right</span></button>
+          <button class="button button-toggle" id="toggle-fan-button" type="button" aria-pressed="true"><span class="toggle-icon" aria-hidden="true">⏻</span><span id="toggle-label">Fan on</span></button>
+          <button class="button button-quiet sound-button" id="sound-button" type="button" aria-pressed="false" aria-label="Turn sound on">♫ <span>Sound off</span></button>
+          <button class="button button-quiet pause-button" id="pause-button" type="button" aria-label="Pause game">Ⅱ <span>Pause</span></button>
+        </div>
+      </div>
+      <p class="mobile-hint">Tap a fan to select it. Aim with the buttons or your keyboard.</p>
+    </section>
+    <footer class="page-footer">
+      <span>Move air. Nudge things. Make it home.</span>
+      <span>Tip: the feather catches the breeze best.</span>
+    </footer>
+  </main>
+</body>
+</html>
