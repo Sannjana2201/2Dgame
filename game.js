@@ -46,6 +46,36 @@
     ]
   }];
 
+  function createCampaignLevel(name, platforms, goal, itemPositions, fanAngles, fanStrengths) {
+    const firstLevel = levels[0];
+    return {
+      name,
+      floorY: firstLevel.floorY,
+      platforms: platforms.map(([x, y, w, h]) => ({ x, y, w, h })),
+      goal: { ...goal },
+      fans: firstLevel.fans.map((fan, index) => ({
+        ...fan,
+        angle: fanAngles[index],
+        strength: fanStrengths[index],
+        active: index === 0
+      })),
+      items: firstLevel.items.map((item, index) => ({
+        ...item,
+        x: itemPositions[index][0],
+        y: itemPositions[index][1]
+      }))
+    };
+  }
+
+  levels.push(createCampaignLevel(
+    "Rooftop Breeze",
+    [[282, 412, 150, 20], [510, 325, 138, 20], [702, 250, 100, 20]],
+    { x: 825, y: 126, w: 92, h: 116 },
+    [[101, 505], [151, 486], [201, 503]],
+    [-0.82, -0.98],
+    [660, 710]
+  ));
+
   let items = [];
   let fans = [];
   let currentLevelIndex = 0;
