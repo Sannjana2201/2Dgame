@@ -130,6 +130,15 @@
     [780, 820]
   ));
 
+  levels.push(createCampaignLevel(
+    "Crosswind Hall",
+    [[280, 450, 155, 18], [460, 375, 145, 18], [640, 300, 145, 18]],
+    { x: 815, y: 166, w: 96, h: 112 },
+    [[110, 502], [165, 479], [215, 499]],
+    [-0.86, -1.08],
+    [800, 840]
+  ));
+
   let items = [];
   let fans = [];
   let currentLevelIndex = 0;
