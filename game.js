@@ -26,7 +26,8 @@
   ];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  const level = {
+  const levels = [{
+    name: "The Workshop",
     floorY: 558,
     platforms: [
       { x: 345, y: 435, w: 142, h: 22 },
@@ -43,10 +44,13 @@
       { name: "Feather", type: "feather", x: 151, y: 491, r: 12, vx: 0, vy: 0, mass: 0.42, drag: 0.72, gravity: 255, color: "#ed8e9b", delivered: false, goalTime: 0 },
       { name: "Balloon", type: "balloon", x: 192, y: 506, r: 14, vx: 0, vy: 0, mass: 0.72, drag: 0.34, gravity: 340, color: "#74b9a2", delivered: false, goalTime: 0 }
     ]
-  };
+  }];
 
   let items = [];
   let fans = [];
+  let currentLevelIndex = 0;
+  let unlockedLevelIndex = 0;
+  let level = levels[currentLevelIndex];
   let selectedFan = 0;
   let state = "ready";
   let lastTime = 0;
@@ -56,8 +60,22 @@
   let particles = [];
   let dpr = 1;
   let frameHandle = 0;
+  const levelLabel = document.getElementById("level-label");
+  const levelSelect = document.getElementById("level-select");
+  const levelButtons = [];
+  const progressKey = "fan-redirect-unlocked-level";
 
   function resetLevel() {
+    loadLevel(currentLevelIndex);
+  }
+
+  function loadLevel(index) {
+    if (!Number.isInteger(index) || index < 0 || index >= levels.length) {
+      throw new RangeError(`Unknown level: ${index}`);
+    }
+    if (index > unlockedLevelIndex) return;
+    currentLevelIndex = index;
+    level = levels[currentLevelIndex];
     items = level.items.map(item => ({ ...item }));
     fans = level.fans.map(fan => ({ ...fan }));
     selectedFan = 0;
@@ -67,10 +85,39 @@
     pauseButton.disabled = true;
     pauseButton.setAttribute("aria-label", "Pause game");
     pauseButton.innerHTML = 'Ⅱ <span>Pause</span>';
-    setOverlay("READY WHEN YOU ARE", "Make a little breeze!",
+    setOverlay(`LEVEL ${currentLevelIndex + 1}`, level.name,
       "Select a fan, switch it on, then aim the airflow to float the paper ball, feather and balloon into the basket.",
-      "Start game", true);
+      `Start level ${currentLevelIndex + 1}`, true);
     updateHud();
+  }
+
+  function readUnlockedLevel() {
+    try {
+      const saved = Number(window.localStorage.getItem(progressKey));
+      return Number.isInteger(saved) && saved >= 0 && saved < levels.length ? saved : 0;
+    } catch (error) {
+      console.error("Unable to read saved campaign progress.", error);
+      return 0;
+    }
+  }
+
+  function saveUnlockedLevel() {
+    try {
+      window.localStorage.setItem(progressKey, String(unlockedLevelIndex));
+    } catch (error) {
+      console.error("Unable to save campaign progress.", error);
+    }
+  }
+
+  function createLevelSelector() {
+    levels.forEach((campaignLevel, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = String(index + 1);
+      button.addEventListener("click", () => loadLevel(index));
+      levelSelect.appendChild(button);
+      levelButtons.push(button);
+    });
   }
 
   function setOverlay(eyebrow, title, copy, buttonText, showControls) {
@@ -111,6 +158,7 @@
   function updateHud() {
     const fan = fans[selectedFan];
     const delivered = items.filter(item => item.delivered).length;
+    levelLabel.textContent = `LEVEL ${currentLevelIndex + 1} · ${level.name.toUpperCase()}`;
     deliveryCount.textContent = `${delivered} / ${items.length}`;
     selectedFanName.textContent = `Fan ${selectedFan + 1}`;
     fanStatusDot.classList.toggle("is-off", !fan.active);
@@ -126,7 +174,14 @@
       button.setAttribute("aria-pressed", String(selected));
     });
     document.getElementById("objective").textContent =
-      delivered === items.length ? "Every floaty friend made it!" : "Guide all 3 items to the basket";
+      delivered === items.length ? "Every floaty friend made it!" : `Guide all ${items.length} items to the basket`;
+    levelButtons.forEach((button, index) => {
+      const locked = index > unlockedLevelIndex;
+      button.disabled = locked;
+      button.setAttribute("aria-label", `Level ${index + 1}: ${levels[index].name}${locked ? " (locked)" : ""}`);
+      if (index === currentLevelIndex) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    });
   }
 
   function selectFan(index) {
@@ -207,7 +262,20 @@
     if (items.every(item => item.delivered)) {
       state = "won";
       pauseButton.disabled = true;
-      setOverlay("LEVEL COMPLETE", "A perfect delivery!", "All three floaty friends made it safely to the basket. Nice work, air-bender!", "Play again", false);
+      const nextLevelIndex = currentLevelIndex + 1;
+      if (nextLevelIndex < levels.length) {
+        if (nextLevelIndex > unlockedLevelIndex) {
+          unlockedLevelIndex = nextLevelIndex;
+          saveUnlockedLevel();
+        }
+        setOverlay("LEVEL COMPLETE", "A perfect delivery!",
+          `Level ${nextLevelIndex + 1}, ${levels[nextLevelIndex].name}, is unlocked. Ready for the next breeze?`,
+          "Next level", false);
+      } else {
+        setOverlay("CAMPAIGN COMPLETE", "Every delivery made!",
+          "You guided every floaty friend through all 20 workshop levels. Wonderful work!",
+          "Play level 20 again", false);
+      }
       playTone(660, 0.12, "sine");
       window.setTimeout(() => playTone(880, 0.18, "sine"), 100);
       updateHud();
@@ -831,10 +899,19 @@
     else if (key === "arrowright" || key === "d") aimFan(0.055);
     else if (key === "f") toggleFan();
     else if (key === " " || key === "escape") {
-      if (state === "ready" || state === "won") startGame();
+      if (state === "ready") startGame();
+      else if (state === "won") continueCampaign();
       else togglePause();
     } else if (key === "1") selectFan(0);
     else if (key === "2") selectFan(1);
+  }
+
+  function continueCampaign() {
+    if (state === "won") {
+      const nextLevelIndex = Math.min(currentLevelIndex + 1, levels.length - 1);
+      loadLevel(nextLevelIndex);
+    }
+    startGame();
   }
 
   fanButtons.forEach((button, index) => button.addEventListener("click", () => selectFan(index)));
@@ -843,10 +920,7 @@
   document.getElementById("aim-right-button").addEventListener("click", () => aimFan(0.055));
   document.getElementById("reset-button").addEventListener("click", resetLevel);
   document.getElementById("pause-button").addEventListener("click", togglePause);
-  overlayAction.addEventListener("click", () => {
-    if (state === "paused") startGame();
-    else startGame();
-  });
+  overlayAction.addEventListener("click", continueCampaign);
   soundButton.addEventListener("click", () => {
     soundEnabled = !soundEnabled;
     soundButton.setAttribute("aria-pressed", String(soundEnabled));
@@ -862,6 +936,8 @@
   window.addEventListener("resize", resizeCanvas);
   window.addEventListener("orientationchange", resizeCanvas);
 
+  unlockedLevelIndex = readUnlockedLevel();
+  createLevelSelector();
   resetLevel();
   resizeCanvas();
   frameHandle = window.requestAnimationFrame(loop);

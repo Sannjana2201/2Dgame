@@ -111,6 +111,40 @@ h1 span { color: #f0ad55; font-size: .73em; vertical-align: 4px; }
 .status-dot.is-off { background: #a4afb1; box-shadow: 0 0 0 3px #edf0ef; }
 .status-separator { color: #c4c9c6; }
 
+.level-select {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 18px;
+  border-top: 1px solid #f0ede5;
+  background: #fffefa;
+  scrollbar-width: thin;
+}
+.level-select button {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 28px;
+  border: 1px solid #e9e4d8;
+  border-radius: 9px;
+  color: #667780;
+  background: white;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.level-select button[aria-current="step"] {
+  border-color: #168b83;
+  color: white;
+  background: #168b83;
+}
+.level-select button:disabled {
+  color: #b6b9b3;
+  background: #f3f2ed;
+  cursor: not-allowed;
+}
+.level-select button:focus-visible { outline: 3px solid #f0ad55; outline-offset: 2px; }
+
 .canvas-wrap {
   position: relative;
   width: 100%;

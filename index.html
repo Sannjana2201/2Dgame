@@ -22,7 +22,7 @@
     <section class="game-card" aria-label="Fan Redirect game">
       <div class="hud">
         <div class="hud-level">
-          <span class="hud-label">WORKSHOP · LEVEL 1</span>
+          <span class="hud-label" id="level-label">LEVEL 1 · THE WORKSHOP</span>
           <strong id="objective">Guide all 3 items to the basket</strong>
         </div>
         <div class="hud-status">
@@ -41,6 +41,8 @@
           </div>
         </div>
       </div>
+
+      <nav class="level-select" id="level-select" aria-label="Level selection"></nav>
 
       <div class="canvas-wrap" id="canvas-wrap">
         <canvas id="game-canvas" width="960" height="600" role="img" aria-label="A colorful workshop puzzle. Select a fan, turn it on, and aim its airflow to guide three objects into the basket.">Fan Redirect game board</canvas>
